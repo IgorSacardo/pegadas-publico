@@ -1,0 +1,23 @@
+# PostgreSQL 16 para desenvolvimento e testes.
+# Cria dois bancos: trilha_social (o do dia a dia) e trilha_social_teste (os testes APAGAM esse).
+#   docker compose up -d      -> sobe
+#   docker compose down       -> desliga (os dados ficam no volume)
+services:
+  banco:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: trilha
+      POSTGRES_PASSWORD: trilha
+      POSTGRES_DB: trilha_social
+    ports:
+      - "5432:5432"
+    volumes:
+      - dados:/var/lib/postgresql/data
+      - ./backend/docker/criar-banco-teste.sql:/docker-entrypoint-initdb.d/criar-banco-teste.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trilha -d trilha_social"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  dados:

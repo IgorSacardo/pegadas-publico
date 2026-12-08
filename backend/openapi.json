@@ -1,0 +1,3882 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Trilha Social — API",
+    "description": "\nAPI da plataforma Trilha Social.\n\nSó o profissional faz login. O participante não tem conta: o profissional inicia\numa sessão para ele. Nenhum dado pessoal identificável de participante é aceito.\n",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/autenticacao/entrar": {
+      "post": {
+        "tags": [
+          "autenticação"
+        ],
+        "summary": "Entrar",
+        "operationId": "entrar_api_autenticacao_entrar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfissionalSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "E-mail ou senha incorretos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Muitas falhas seguidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/autenticacao/sair": {
+      "post": {
+        "tags": [
+          "autenticação"
+        ],
+        "summary": "Sair",
+        "description": "Logout: apaga o token no banco (revogação imediata) e remove o cookie.",
+        "operationId": "sair_api_autenticacao_sair_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/autenticacao/eu": {
+      "get": {
+        "tags": [
+          "autenticação"
+        ],
+        "summary": "Eu",
+        "description": "Profissional logado. O frontend usa para saber se o login ainda vale.",
+        "operationId": "eu_api_autenticacao_eu_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfissionalSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/autenticacao/confirmar-senha": {
+      "post": {
+        "tags": [
+          "autenticação"
+        ],
+        "summary": "Confirmar Senha",
+        "description": "Confirma a senha do profissional logado antes de sair do modo participante.\n\nNão é uma barreira de segurança (o login já vale neste navegador): impede que o\nparticipante encerre a sessão por engano. Usa o mesmo limite de 5 falhas em 15 min.",
+        "operationId": "confirmar_senha_api_autenticacao_confirmar_senha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaSenha"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Senha incorreta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Muitas falhas seguidas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/participantes": {
+      "get": {
+        "tags": [
+          "participantes"
+        ],
+        "summary": "Listar Participantes",
+        "operationId": "listar_participantes_api_participantes_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incluir_arquivados",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Incluir Arquivados"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ParticipanteSaida"
+                  },
+                  "title": "Response Listar Participantes Api Participantes Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "participantes"
+        ],
+        "summary": "Criar Participante",
+        "description": "Cria um participante com código gerado e preferências padrão.\n\nO corpo, se enviado, precisa ser {} — qualquer campo (ex.: \"nome\") é recusado com 422.",
+        "operationId": "criar_participante_api_participantes_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CriacaoParticipante"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Dados"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipanteSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participantes/{participante_id}": {
+      "get": {
+        "tags": [
+          "participantes"
+        ],
+        "summary": "Obter Participante",
+        "operationId": "obter_participante_api_participantes__participante_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipanteSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "participantes"
+        ],
+        "summary": "Atualizar Participante",
+        "description": "Arquiva (ativo=false) ou reativa. Arquivar preserva todo o histórico.",
+        "operationId": "atualizar_participante_api_participantes__participante_id__patch",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizacaoParticipante"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipanteSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "participantes"
+        ],
+        "summary": "Excluir Participante",
+        "description": "Exclusão DEFINITIVA, em cascata: preferências, esvanecimento, sessões e tentativas.\n\nExiste para atender à retirada do consentimento pelo responsável (LGPD, art. 18).\nPara apenas tirar da lista, use PATCH com ativo=false.",
+        "operationId": "excluir_participante_api_participantes__participante_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participantes/{participante_id}/preferencias": {
+      "get": {
+        "tags": [
+          "preferências"
+        ],
+        "summary": "Ler Preferencias",
+        "operationId": "ler_preferencias_api_participantes__participante_id__preferencias_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferencias"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "preferências"
+        ],
+        "summary": "Gravar Preferencias",
+        "description": "Substitui a configuração inteira (todos os campos são obrigatórios).\n\nMudar os limites do esvanecimento não muda a etapa atual do participante: os novos\nlimites valem a partir da próxima resposta.",
+        "operationId": "gravar_preferencias_api_participantes__participante_id__preferencias_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferencias"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferencias"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participantes/{participante_id}/sessoes": {
+      "post": {
+        "tags": [
+          "sessões"
+        ],
+        "summary": "Iniciar Sessao",
+        "description": "O profissional inicia a sessão para o participante (que não faz login). A sessão\ncomeça na escolha do marcador (RNF08) e percorre a trilha desde a primeira parada.\n\nSe já houver sessão aberta, responde 409 com `sessao_id` para o painel oferecer\n\"Retomar\" — nunca duas atividades simultâneas para a mesma pessoa.",
+        "operationId": "iniciar_sessao_api_participantes__participante_id__sessoes_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sessões"
+        ],
+        "summary": "Listar Sessoes",
+        "description": "As 50 sessões mais recentes do participante, com o registro do estado (RF08).",
+        "operationId": "listar_sessoes_api_participantes__participante_id__sessoes_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessaoSaida"
+                  },
+                  "title": "Response Listar Sessoes Api Participantes  Participante Id  Sessoes Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participantes/{participante_id}/sessoes/aberta": {
+      "get": {
+        "tags": [
+          "sessões"
+        ],
+        "summary": "Obter Sessao Aberta",
+        "description": "Sessão em andamento ou pausada (para retomar), ou null se não houver.",
+        "operationId": "obter_sessao_aberta_api_participantes__participante_id__sessoes_aberta_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessaoSaida"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Obter Sessao Aberta Api Participantes  Participante Id  Sessoes Aberta Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}": {
+      "get": {
+        "tags": [
+          "sessões"
+        ],
+        "summary": "Obter Sessao",
+        "operationId": "obter_sessao_api_sessoes__sessao_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/pausar": {
+      "post": {
+        "tags": [
+          "sessões"
+        ],
+        "summary": "Pausar Sessao",
+        "operationId": "pausar_sessao_api_sessoes__sessao_id__pausar_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/retomar": {
+      "post": {
+        "tags": [
+          "sessões"
+        ],
+        "summary": "Retomar Sessao",
+        "description": "Volta para em_andamento. A tela do participante continua de onde parou.",
+        "operationId": "retomar_sessao_api_sessoes__sessao_id__retomar_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/encerrar": {
+      "post": {
+        "tags": [
+          "sessões"
+        ],
+        "summary": "Encerrar Sessao",
+        "operationId": "encerrar_sessao_api_sessoes__sessao_id__encerrar_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/observacao": {
+      "put": {
+        "tags": [
+          "sessões"
+        ],
+        "summary": "Registrar Observacao",
+        "description": "Observação do profissional sobre o estado do participante (RF08), em qualquer\nsessão, aberta ou encerrada. null apaga. Não muda nada sozinha (configuração, trilha,\nesvanecimento).",
+        "operationId": "registrar_observacao_api_sessoes__sessao_id__observacao_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaObservacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroEstadoSaida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/tela": {
+      "get": {
+        "tags": [
+          "modo participante"
+        ],
+        "summary": "Obter Tela",
+        "description": "Tela em que o participante está. Retomar a sessão volta exatamente aqui (RF06).",
+        "operationId": "obter_tela_api_sessoes__sessao_id__tela_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TelaEstado"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaMarcador"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaTrilha"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaItem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaAviso"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaResumo"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaConclusao"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "tela",
+                    "mapping": {
+                      "estado": "#/components/schemas/TelaEstado",
+                      "marcador": "#/components/schemas/TelaMarcador",
+                      "trilha": "#/components/schemas/TelaTrilha",
+                      "item": "#/components/schemas/TelaItem",
+                      "aviso": "#/components/schemas/TelaAviso",
+                      "resumo": "#/components/schemas/TelaResumo",
+                      "conclusao": "#/components/schemas/TelaConclusao"
+                    }
+                  },
+                  "title": "Response Obter Tela Api Sessoes  Sessao Id  Tela Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/estado": {
+      "post": {
+        "tags": [
+          "modo participante"
+        ],
+        "summary": "Registrar Estado",
+        "description": "Resposta a \"Como você está se sentindo agora?\" (RF08). Só registra: sem retorno e\nsem efeito na trilha, na contagem ou na etapa de retorno.",
+        "operationId": "registrar_estado_api_sessoes__sessao_id__estado_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaEstado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TelaEstado"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaMarcador"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaTrilha"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaItem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaAviso"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaResumo"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaConclusao"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "tela",
+                    "mapping": {
+                      "estado": "#/components/schemas/TelaEstado",
+                      "marcador": "#/components/schemas/TelaMarcador",
+                      "trilha": "#/components/schemas/TelaTrilha",
+                      "item": "#/components/schemas/TelaItem",
+                      "aviso": "#/components/schemas/TelaAviso",
+                      "resumo": "#/components/schemas/TelaResumo",
+                      "conclusao": "#/components/schemas/TelaConclusao"
+                    }
+                  },
+                  "title": "Response Registrar Estado Api Sessoes  Sessao Id  Estado Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/estado/pular": {
+      "post": {
+        "tags": [
+          "modo participante"
+        ],
+        "summary": "Pular Estado",
+        "description": "O profissional pula a tela do estado. Fica registrado que foi pulada.",
+        "operationId": "pular_estado_api_sessoes__sessao_id__estado_pular_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TelaEstado"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaMarcador"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaTrilha"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaItem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaAviso"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaResumo"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaConclusao"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "tela",
+                    "mapping": {
+                      "estado": "#/components/schemas/TelaEstado",
+                      "marcador": "#/components/schemas/TelaMarcador",
+                      "trilha": "#/components/schemas/TelaTrilha",
+                      "item": "#/components/schemas/TelaItem",
+                      "aviso": "#/components/schemas/TelaAviso",
+                      "resumo": "#/components/schemas/TelaResumo",
+                      "conclusao": "#/components/schemas/TelaConclusao"
+                    }
+                  },
+                  "title": "Response Pular Estado Api Sessoes  Sessao Id  Estado Pular Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/marcador": {
+      "post": {
+        "tags": [
+          "modo participante"
+        ],
+        "summary": "Escolher Marcador",
+        "description": "Escolha do marcador no início da sessão (RNF08). Fica salvo para a próxima sessão.",
+        "operationId": "escolher_marcador_api_sessoes__sessao_id__marcador_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaMarcador"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TelaEstado"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaMarcador"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaTrilha"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaItem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaAviso"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaResumo"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaConclusao"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "tela",
+                    "mapping": {
+                      "estado": "#/components/schemas/TelaEstado",
+                      "marcador": "#/components/schemas/TelaMarcador",
+                      "trilha": "#/components/schemas/TelaTrilha",
+                      "item": "#/components/schemas/TelaItem",
+                      "aviso": "#/components/schemas/TelaAviso",
+                      "resumo": "#/components/schemas/TelaResumo",
+                      "conclusao": "#/components/schemas/TelaConclusao"
+                    }
+                  },
+                  "title": "Response Escolher Marcador Api Sessoes  Sessao Id  Marcador Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/avancar": {
+      "post": {
+        "tags": [
+          "modo participante"
+        ],
+        "summary": "Avancar",
+        "description": "O participante apertou Continuar. Se `de` não for a tela atual, nada muda.",
+        "operationId": "avancar_api_sessoes__sessao_id__avancar_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaAvancar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TelaEstado"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaMarcador"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaTrilha"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaItem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaAviso"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaResumo"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaConclusao"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "tela",
+                    "mapping": {
+                      "estado": "#/components/schemas/TelaEstado",
+                      "marcador": "#/components/schemas/TelaMarcador",
+                      "trilha": "#/components/schemas/TelaTrilha",
+                      "item": "#/components/schemas/TelaItem",
+                      "aviso": "#/components/schemas/TelaAviso",
+                      "resumo": "#/components/schemas/TelaResumo",
+                      "conclusao": "#/components/schemas/TelaConclusao"
+                    }
+                  },
+                  "title": "Response Avancar Api Sessoes  Sessao Id  Avancar Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessoes/{sessao_id}/respostas": {
+      "post": {
+        "tags": [
+          "modo participante"
+        ],
+        "summary": "Responder",
+        "description": "Registra a resposta e devolve a tela com o retorno imediato (RF03, RF04, RF07).",
+        "operationId": "responder_api_sessoes__sessao_id__respostas_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sessao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sessao Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaResposta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TelaEstado"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaMarcador"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaTrilha"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaItem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaAviso"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaResumo"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelaConclusao"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "tela",
+                    "mapping": {
+                      "estado": "#/components/schemas/TelaEstado",
+                      "marcador": "#/components/schemas/TelaMarcador",
+                      "trilha": "#/components/schemas/TelaTrilha",
+                      "item": "#/components/schemas/TelaItem",
+                      "aviso": "#/components/schemas/TelaAviso",
+                      "resumo": "#/components/schemas/TelaResumo",
+                      "conclusao": "#/components/schemas/TelaConclusao"
+                    }
+                  },
+                  "title": "Response Responder Api Sessoes  Sessao Id  Respostas Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operação incompatível com o estado atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participantes/{participante_id}/tentativas": {
+      "get": {
+        "tags": [
+          "progresso"
+        ],
+        "summary": "Listar Tentativas",
+        "description": "Respostas individuais, da mais recente para a mais antiga.",
+        "operationId": "listar_tentativas_api_participantes__participante_id__tentativas_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          },
+          {
+            "name": "atividade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Atividade"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Atividade"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "deslocamento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Deslocamento"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TentativaDetalhe"
+                  },
+                  "title": "Response Listar Tentativas Api Participantes  Participante Id  Tentativas Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participantes/{participante_id}/progresso": {
+      "get": {
+        "tags": [
+          "progresso"
+        ],
+        "summary": "Obter Progresso",
+        "description": "Agregados por atividade, por tipo e por item (RF04), e a etapa atual de retorno de\ncada atividade (RF05). Atividades, tipos e itens sem resposta aparecem com zeros.",
+        "operationId": "obter_progresso_api_participantes__participante_id__progresso_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressoParticipante"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado (ou pertence a outro profissional).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaErro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saude": {
+      "get": {
+        "tags": [
+          "infra"
+        ],
+        "summary": "Saude",
+        "description": "Verificação de saúde (usada pelo Render). Confirma acesso ao banco.",
+        "operationId": "saude_api_saude_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Saude Api Saude Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Animacoes": {
+        "type": "string",
+        "enum": [
+          "desligadas",
+          "reduzidas"
+        ],
+        "title": "Animacoes"
+      },
+      "Atividade": {
+        "type": "string",
+        "enum": [
+          "emocoes",
+          "civilidade"
+        ],
+        "title": "Atividade"
+      },
+      "AtualizacaoParticipante": {
+        "properties": {
+          "ativo": {
+            "type": "boolean",
+            "title": "Ativo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ativo"
+        ],
+        "title": "AtualizacaoParticipante"
+      },
+      "CriacaoParticipante": {
+        "properties": {},
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CriacaoParticipante",
+        "description": "Corpo vazio de propósito: o sistema gera o código. Não há nada a informar."
+      },
+      "DetalheErro": {
+        "properties": {
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          },
+          "sessao_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessao Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mensagem"
+        ],
+        "title": "DetalheErro"
+      },
+      "EntradaAvancar": {
+        "properties": {
+          "de": {
+            "$ref": "#/components/schemas/Tela"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "de"
+        ],
+        "title": "EntradaAvancar",
+        "description": "A tela de onde o participante está saindo. Se não for a tela atual (clique duplo,\noutra aba), nada muda e a API responde com a tela atual."
+      },
+      "EntradaEstado": {
+        "properties": {
+          "resposta": {
+            "$ref": "#/components/schemas/Sentimento"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resposta"
+        ],
+        "title": "EntradaEstado"
+      },
+      "EntradaLogin": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Senha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "EntradaLogin"
+      },
+      "EntradaMarcador": {
+        "properties": {
+          "marcador": {
+            "$ref": "#/components/schemas/Marcador"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "marcador"
+        ],
+        "title": "EntradaMarcador"
+      },
+      "EntradaObservacao": {
+        "properties": {
+          "observacao_profissional": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sentimento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observacao_profissional"
+        ],
+        "title": "EntradaObservacao",
+        "description": "Observação do profissional sobre o estado do participante; null apaga."
+      },
+      "EntradaResposta": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Item Id"
+          },
+          "resposta": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Resposta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item_id",
+          "resposta"
+        ],
+        "title": "EntradaResposta"
+      },
+      "EntradaSenha": {
+        "properties": {
+          "senha": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Senha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "senha"
+        ],
+        "title": "EntradaSenha"
+      },
+      "EstadoEsvanecimentoSaida": {
+        "properties": {
+          "atividade": {
+            "$ref": "#/components/schemas/Atividade"
+          },
+          "etapa": {
+            "$ref": "#/components/schemas/EtapaRetorno"
+          },
+          "contagem": {
+            "type": "integer",
+            "title": "Contagem"
+          },
+          "limite_consolidacao": {
+            "type": "integer",
+            "title": "Limite Consolidacao"
+          },
+          "limite_manutencao": {
+            "type": "integer",
+            "title": "Limite Manutencao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "atividade",
+          "etapa",
+          "contagem",
+          "limite_consolidacao",
+          "limite_manutencao"
+        ],
+        "title": "EstadoEsvanecimentoSaida",
+        "description": "Etapa atual de retorno numa atividade (RF05, RF07)."
+      },
+      "EtapaRetorno": {
+        "type": "string",
+        "enum": [
+          "aprendizagem",
+          "consolidacao",
+          "manutencao"
+        ],
+        "title": "EtapaRetorno",
+        "description": "Etapas do esvanecimento do retorno (RF07), na ordem em que o participante avança."
+      },
+      "EtapasAtuais": {
+        "properties": {
+          "emocoes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EtapaRetorno"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "civilidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EtapaRetorno"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "emocoes",
+          "civilidade"
+        ],
+        "title": "EtapasAtuais",
+        "description": "Etapa de retorno atual por atividade; null = nunca respondeu nesta atividade."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Intensidade": {
+        "type": "string",
+        "enum": [
+          "baixa",
+          "media"
+        ],
+        "title": "Intensidade",
+        "description": "Saturação e contraste das cores."
+      },
+      "ItemPublico": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "etapa_trilha": {
+            "type": "string",
+            "title": "Etapa Trilha"
+          },
+          "nome_etapa": {
+            "type": "string",
+            "title": "Nome Etapa"
+          },
+          "numero_na_etapa": {
+            "type": "integer",
+            "title": "Numero Na Etapa"
+          },
+          "total_na_etapa": {
+            "type": "integer",
+            "title": "Total Na Etapa"
+          },
+          "imagem": {
+            "type": "string",
+            "title": "Imagem"
+          },
+          "enunciado": {
+            "type": "string",
+            "title": "Enunciado"
+          },
+          "alternativas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alternativas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "etapa_trilha",
+          "nome_etapa",
+          "numero_na_etapa",
+          "total_na_etapa",
+          "imagem",
+          "enunciado",
+          "alternativas"
+        ],
+        "title": "ItemPublico",
+        "description": "O que o navegador recebe ANTES da resposta: sem a correta e sem os retornos."
+      },
+      "LinhaResumo": {
+        "properties": {
+          "tipo": {
+            "$ref": "#/components/schemas/Tipo"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          },
+          "justificativa": {
+            "type": "string",
+            "title": "Justificativa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "rotulo",
+          "justificativa"
+        ],
+        "title": "LinhaResumo",
+        "description": "Um tipo da atividade no resumo. Sem contagem: os números ficam no painel."
+      },
+      "Marcador": {
+        "type": "string",
+        "enum": [
+          "pegada",
+          "folha",
+          "pedrinha"
+        ],
+        "title": "Marcador",
+        "description": "Marcador de progresso na trilha, escolhido pelo participante (RNF08)."
+      },
+      "OpcaoSentimento": {
+        "properties": {
+          "valor": {
+            "$ref": "#/components/schemas/Sentimento"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "rotulo"
+        ],
+        "title": "OpcaoSentimento"
+      },
+      "Parada": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "etapa_trilha": {
+            "type": "string",
+            "title": "Etapa Trilha"
+          },
+          "nome_etapa": {
+            "type": "string",
+            "title": "Nome Etapa"
+          },
+          "concluida": {
+            "type": "boolean",
+            "title": "Concluida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "etapa_trilha",
+          "nome_etapa",
+          "concluida"
+        ],
+        "title": "Parada",
+        "description": "Uma parada da trilha (uma por item). As posições no mapa ficam no frontend."
+      },
+      "ParticipanteSaida": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "ativo": {
+            "type": "boolean",
+            "title": "Ativo"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "sessao_aberta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessaoResumo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ultima_sessao_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Sessao Em"
+          },
+          "posicao_trilha": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PosicaoTrilha"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "etapas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EtapasAtuais"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "ativo",
+          "criado_em"
+        ],
+        "title": "ParticipanteSaida"
+      },
+      "PosicaoTrilha": {
+        "properties": {
+          "concluida": {
+            "type": "boolean",
+            "title": "Concluida"
+          },
+          "nome_etapa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Etapa"
+          },
+          "numero": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concluida",
+          "nome_etapa",
+          "numero",
+          "total"
+        ],
+        "title": "PosicaoTrilha",
+        "description": "Onde a última sessão parou. `nome_etapa`/`numero`/`total` nulos = ainda antes da\nprimeira pergunta (estado ou marcador)."
+      },
+      "Preferencias": {
+        "properties": {
+          "intensidade": {
+            "$ref": "#/components/schemas/Intensidade"
+          },
+          "animacoes": {
+            "$ref": "#/components/schemas/Animacoes"
+          },
+          "alto_contraste": {
+            "type": "boolean",
+            "title": "Alto Contraste"
+          },
+          "tamanho_texto": {
+            "$ref": "#/components/schemas/TamanhoTexto"
+          },
+          "som_ativo": {
+            "type": "boolean",
+            "title": "Som Ativo"
+          },
+          "volume": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Volume"
+          },
+          "ritmo": {
+            "$ref": "#/components/schemas/Ritmo"
+          },
+          "leitura_voz": {
+            "type": "boolean",
+            "title": "Leitura Voz"
+          },
+          "marcador": {
+            "$ref": "#/components/schemas/Marcador"
+          },
+          "limite_consolidacao": {
+            "type": "integer",
+            "maximum": 29.0,
+            "minimum": 1.0,
+            "title": "Limite Consolidacao"
+          },
+          "limite_manutencao": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 2.0,
+            "title": "Limite Manutencao"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "intensidade",
+          "animacoes",
+          "alto_contraste",
+          "tamanho_texto",
+          "som_ativo",
+          "volume",
+          "ritmo",
+          "leitura_voz",
+          "marcador",
+          "limite_consolidacao",
+          "limite_manutencao"
+        ],
+        "title": "Preferencias",
+        "description": "Usado na leitura e na gravação (PUT substitui tudo; todos os campos são obrigatórios).\n\nNão existe campo de tempo: a plataforma não tem temporizador, contagem regressiva\nnem avanço automático (RNF02)."
+      },
+      "ProfissionalSaida": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "email"
+        ],
+        "title": "ProfissionalSaida"
+      },
+      "ProgressoParticipante": {
+        "properties": {
+          "participante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Participante Id"
+          },
+          "por_atividade": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressoPorAtividade"
+            },
+            "type": "array",
+            "title": "Por Atividade"
+          },
+          "por_tipo": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressoPorTipo"
+            },
+            "type": "array",
+            "title": "Por Tipo"
+          },
+          "por_item": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressoPorItem"
+            },
+            "type": "array",
+            "title": "Por Item"
+          },
+          "esvanecimento": {
+            "items": {
+              "$ref": "#/components/schemas/EstadoEsvanecimentoSaida"
+            },
+            "type": "array",
+            "title": "Esvanecimento"
+          }
+        },
+        "type": "object",
+        "required": [
+          "participante_id",
+          "por_atividade",
+          "por_tipo",
+          "por_item",
+          "esvanecimento"
+        ],
+        "title": "ProgressoParticipante"
+      },
+      "ProgressoPorAtividade": {
+        "properties": {
+          "respostas": {
+            "type": "integer",
+            "title": "Respostas"
+          },
+          "acertos": {
+            "type": "integer",
+            "title": "Acertos"
+          },
+          "erros": {
+            "type": "integer",
+            "title": "Erros"
+          },
+          "primeiras_respostas": {
+            "type": "integer",
+            "title": "Primeiras Respostas"
+          },
+          "acertos_na_primeira": {
+            "type": "integer",
+            "title": "Acertos Na Primeira"
+          },
+          "atividade": {
+            "$ref": "#/components/schemas/Atividade"
+          },
+          "etapa_trilha": {
+            "type": "string",
+            "title": "Etapa Trilha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "respostas",
+          "acertos",
+          "erros",
+          "primeiras_respostas",
+          "acertos_na_primeira",
+          "atividade",
+          "etapa_trilha"
+        ],
+        "title": "ProgressoPorAtividade"
+      },
+      "ProgressoPorItem": {
+        "properties": {
+          "respostas": {
+            "type": "integer",
+            "title": "Respostas"
+          },
+          "acertos": {
+            "type": "integer",
+            "title": "Acertos"
+          },
+          "erros": {
+            "type": "integer",
+            "title": "Erros"
+          },
+          "primeiras_respostas": {
+            "type": "integer",
+            "title": "Primeiras Respostas"
+          },
+          "acertos_na_primeira": {
+            "type": "integer",
+            "title": "Acertos Na Primeira"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "atividade": {
+            "$ref": "#/components/schemas/Atividade"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/Tipo"
+          },
+          "ultima_resposta_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Resposta Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "respostas",
+          "acertos",
+          "erros",
+          "primeiras_respostas",
+          "acertos_na_primeira",
+          "codigo",
+          "atividade",
+          "tipo",
+          "ultima_resposta_em"
+        ],
+        "title": "ProgressoPorItem"
+      },
+      "ProgressoPorTipo": {
+        "properties": {
+          "respostas": {
+            "type": "integer",
+            "title": "Respostas"
+          },
+          "acertos": {
+            "type": "integer",
+            "title": "Acertos"
+          },
+          "erros": {
+            "type": "integer",
+            "title": "Erros"
+          },
+          "primeiras_respostas": {
+            "type": "integer",
+            "title": "Primeiras Respostas"
+          },
+          "acertos_na_primeira": {
+            "type": "integer",
+            "title": "Acertos Na Primeira"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/Tipo"
+          },
+          "atividade": {
+            "$ref": "#/components/schemas/Atividade"
+          },
+          "rotulo": {
+            "type": "string",
+            "title": "Rotulo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "respostas",
+          "acertos",
+          "erros",
+          "primeiras_respostas",
+          "acertos_na_primeira",
+          "tipo",
+          "atividade",
+          "rotulo"
+        ],
+        "title": "ProgressoPorTipo"
+      },
+      "RegistroEstadoSaida": {
+        "properties": {
+          "resposta_participante": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sentimento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observacao_profissional": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sentimento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registrado_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registrado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resposta_participante",
+          "observacao_profissional",
+          "registrado_em"
+        ],
+        "title": "RegistroEstadoSaida",
+        "description": "Registro do estado da sessão. `registrado_em` nulo = o participante não passou pela\ntela; preenchido com `resposta_participante` nula = a tela foi pulada."
+      },
+      "RespostaErro": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/DetalheErro"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "RespostaErro",
+        "description": "Formato dos erros da própria API: {\"detail\": {\"mensagem\": \"...\"}}."
+      },
+      "Retorno": {
+        "properties": {
+          "tentativa_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tentativa Id"
+          },
+          "acertou": {
+            "type": "boolean",
+            "title": "Acertou"
+          },
+          "resposta": {
+            "type": "integer",
+            "title": "Resposta"
+          },
+          "resposta_esperada": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resposta Esperada"
+          },
+          "etapa_retorno": {
+            "$ref": "#/components/schemas/EtapaRetorno"
+          },
+          "linhas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Linhas"
+          },
+          "final": {
+            "type": "boolean",
+            "title": "Final"
+          },
+          "marcador_andou": {
+            "type": "boolean",
+            "title": "Marcador Andou"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tentativa_id",
+          "acertou",
+          "resposta",
+          "resposta_esperada",
+          "etapa_retorno",
+          "linhas",
+          "final",
+          "marcador_andou"
+        ],
+        "title": "Retorno",
+        "description": "Retorno imediato à resposta (RF03), com o detalhamento da etapa de retorno (RF07).\n\n- acerto na primeira resposta: conforme a etapa (\"Resposta certa.\" e a explicação\n  completa; \"Resposta certa.\" e a pista; em Manutenção, nenhum texto: só o marcador\n  anda uma posição na barra);\n- 1º erro no item: verificação literal e pista (\"Não é tristeza. Repare no sorriso.\");\n  a alternativa escolhida fica desabilitada e o participante tenta de novo;\n- 2º erro no item: \"É tristeza.\", a explicação e \"Escolha a opção destacada para\n  continuar.\"; só a alternativa correta fica disponível (`resposta_esperada`), em\n  destaque, sem Continuar;\n- acerto depois de um erro: \"Isso.\" e Continuar (não soma na contagem)."
+      },
+      "Ritmo": {
+        "type": "string",
+        "enum": [
+          "direto",
+          "com_mapa"
+        ],
+        "title": "Ritmo",
+        "description": "Ritmo da apresentação (RNF02). Não há tempo em nenhum dos dois: o avanço é sempre\npelo botão Continuar. Não muda contagem, etapa de retorno nem registro de desempenho."
+      },
+      "Sentimento": {
+        "type": "string",
+        "enum": [
+          "alegre",
+          "triste",
+          "com_raiva",
+          "com_medo",
+          "calmo",
+          "nao_sei"
+        ],
+        "title": "Sentimento",
+        "description": "Opções do registro do estado no início da sessão (RF08). As mesmas seis servem para\na resposta do participante e para a observação do profissional. Não há certo ou\nerrado, e a resposta não ajusta nada sozinha (configuração, trilha, esvanecimento)."
+      },
+      "SessaoResumo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "atualizada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizada Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "atualizada_em"
+        ],
+        "title": "SessaoResumo"
+      },
+      "SessaoSaida": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "participante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Participante Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "concluida": {
+            "type": "boolean",
+            "title": "Concluida"
+          },
+          "iniciada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Iniciada Em"
+          },
+          "atualizada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizada Em"
+          },
+          "encerrada_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encerrada Em"
+          },
+          "item_atual_codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Atual Codigo"
+          },
+          "registro_estado": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegistroEstadoSaida"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "participante_id",
+          "status",
+          "concluida",
+          "iniciada_em",
+          "atualizada_em",
+          "encerrada_em"
+        ],
+        "title": "SessaoSaida"
+      },
+      "SituacaoTrilha": {
+        "properties": {
+          "paradas": {
+            "items": {
+              "$ref": "#/components/schemas/Parada"
+            },
+            "type": "array",
+            "title": "Paradas"
+          },
+          "posicao": {
+            "type": "integer",
+            "title": "Posicao"
+          },
+          "etapas_concluidas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Etapas Concluidas"
+          },
+          "total_etapas": {
+            "type": "integer",
+            "title": "Total Etapas"
+          },
+          "proxima_etapa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Etapa"
+          },
+          "marcador": {
+            "$ref": "#/components/schemas/Marcador"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paradas",
+          "posicao",
+          "etapas_concluidas",
+          "total_etapas",
+          "proxima_etapa",
+          "marcador"
+        ],
+        "title": "SituacaoTrilha",
+        "description": "O que a trilha mostra em toda tela: paradas, etapas concluídas e a próxima."
+      },
+      "StatusSessao": {
+        "type": "string",
+        "enum": [
+          "em_andamento",
+          "pausada",
+          "encerrada"
+        ],
+        "title": "StatusSessao"
+      },
+      "TamanhoTexto": {
+        "type": "string",
+        "enum": [
+          "padrao",
+          "ampliado"
+        ],
+        "title": "TamanhoTexto"
+      },
+      "Tela": {
+        "type": "string",
+        "enum": [
+          "estado",
+          "marcador",
+          "trilha",
+          "item",
+          "aviso",
+          "resumo",
+          "conclusao"
+        ],
+        "title": "Tela",
+        "description": "Telas do modo participante. A sessão guarda em qual delas o participante está (RF06)."
+      },
+      "TelaAviso": {
+        "properties": {
+          "sessao_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessao Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "trilha": {
+            "$ref": "#/components/schemas/SituacaoTrilha"
+          },
+          "proxima_tela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Tela"
+          },
+          "tela": {
+            "type": "string",
+            "const": "aviso",
+            "title": "Tela",
+            "default": "aviso"
+          },
+          "anuncio": {
+            "type": "string",
+            "title": "Anuncio"
+          },
+          "rotulo_barra": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotulo Barra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessao_id",
+          "status",
+          "trilha",
+          "anuncio",
+          "rotulo_barra"
+        ],
+        "title": "TelaAviso",
+        "description": "Mudança de etapa de retorno, em tela própria, antes da pergunta seguinte (RNF04).\nEx.: \"A partir de agora, a confirmação vai ser mais curta.\" "
+      },
+      "TelaConclusao": {
+        "properties": {
+          "sessao_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessao Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "trilha": {
+            "$ref": "#/components/schemas/SituacaoTrilha"
+          },
+          "proxima_tela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Tela"
+          },
+          "tela": {
+            "type": "string",
+            "const": "conclusao",
+            "title": "Tela",
+            "default": "conclusao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessao_id",
+          "status",
+          "trilha"
+        ],
+        "title": "TelaConclusao"
+      },
+      "TelaEstado": {
+        "properties": {
+          "sessao_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessao Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "trilha": {
+            "$ref": "#/components/schemas/SituacaoTrilha"
+          },
+          "proxima_tela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Tela"
+          },
+          "tela": {
+            "type": "string",
+            "const": "estado",
+            "title": "Tela",
+            "default": "estado"
+          },
+          "pergunta": {
+            "type": "string",
+            "title": "Pergunta"
+          },
+          "opcoes": {
+            "items": {
+              "$ref": "#/components/schemas/OpcaoSentimento"
+            },
+            "type": "array",
+            "title": "Opcoes"
+          },
+          "registrado": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sentimento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessao_id",
+          "status",
+          "trilha",
+          "pergunta",
+          "opcoes",
+          "registrado"
+        ],
+        "title": "TelaEstado",
+        "description": "\"Como você está se sentindo agora?\" (RF08). Sem certo ou errado e sem retorno: depois\nda escolha, só \"Registrado.\" e Continuar."
+      },
+      "TelaItem": {
+        "properties": {
+          "sessao_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessao Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "trilha": {
+            "$ref": "#/components/schemas/SituacaoTrilha"
+          },
+          "proxima_tela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Tela"
+          },
+          "tela": {
+            "type": "string",
+            "const": "item",
+            "title": "Tela",
+            "default": "item"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ItemPublico"
+          },
+          "tentadas": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Tentadas"
+          },
+          "retorno": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Retorno"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessao_id",
+          "status",
+          "trilha",
+          "item",
+          "tentadas",
+          "retorno"
+        ],
+        "title": "TelaItem"
+      },
+      "TelaMarcador": {
+        "properties": {
+          "sessao_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessao Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "trilha": {
+            "$ref": "#/components/schemas/SituacaoTrilha"
+          },
+          "proxima_tela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Tela"
+          },
+          "tela": {
+            "type": "string",
+            "const": "marcador",
+            "title": "Tela",
+            "default": "marcador"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessao_id",
+          "status",
+          "trilha"
+        ],
+        "title": "TelaMarcador"
+      },
+      "TelaResumo": {
+        "properties": {
+          "sessao_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessao Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "trilha": {
+            "$ref": "#/components/schemas/SituacaoTrilha"
+          },
+          "proxima_tela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Tela"
+          },
+          "tela": {
+            "type": "string",
+            "const": "resumo",
+            "title": "Tela",
+            "default": "resumo"
+          },
+          "etapa_trilha": {
+            "type": "string",
+            "title": "Etapa Trilha"
+          },
+          "nome_etapa": {
+            "type": "string",
+            "title": "Nome Etapa"
+          },
+          "introducao": {
+            "type": "string",
+            "title": "Introducao"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaResumo"
+            },
+            "type": "array",
+            "title": "Linhas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessao_id",
+          "status",
+          "trilha",
+          "etapa_trilha",
+          "nome_etapa",
+          "introducao",
+          "linhas"
+        ],
+        "title": "TelaResumo"
+      },
+      "TelaTrilha": {
+        "properties": {
+          "sessao_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessao Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusSessao"
+          },
+          "trilha": {
+            "$ref": "#/components/schemas/SituacaoTrilha"
+          },
+          "proxima_tela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Tela"
+          },
+          "tela": {
+            "type": "string",
+            "const": "trilha",
+            "title": "Tela",
+            "default": "trilha"
+          },
+          "anuncio": {
+            "type": "string",
+            "title": "Anuncio"
+          },
+          "posicao_anterior": {
+            "type": "integer",
+            "title": "Posicao Anterior"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessao_id",
+          "status",
+          "trilha",
+          "anuncio",
+          "posicao_anterior"
+        ],
+        "title": "TelaTrilha"
+      },
+      "TentativaDetalhe": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "sessao_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessao Id"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "codigo_item": {
+            "type": "string",
+            "title": "Codigo Item"
+          },
+          "atividade": {
+            "$ref": "#/components/schemas/Atividade"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/Tipo"
+          },
+          "resposta": {
+            "type": "integer",
+            "title": "Resposta"
+          },
+          "texto_resposta": {
+            "type": "string",
+            "title": "Texto Resposta"
+          },
+          "acertou": {
+            "type": "boolean",
+            "title": "Acertou"
+          },
+          "primeira_resposta": {
+            "type": "boolean",
+            "title": "Primeira Resposta"
+          },
+          "etapa_retorno": {
+            "$ref": "#/components/schemas/EtapaRetorno"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sessao_id",
+          "criado_em",
+          "codigo_item",
+          "atividade",
+          "tipo",
+          "resposta",
+          "texto_resposta",
+          "acertou",
+          "primeira_resposta",
+          "etapa_retorno"
+        ],
+        "title": "TentativaDetalhe"
+      },
+      "Tipo": {
+        "type": "string",
+        "enum": [
+          "alegria",
+          "tristeza",
+          "raiva",
+          "medo",
+          "cumprimentar",
+          "agradecer",
+          "pedir"
+        ],
+        "title": "Tipo"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyCookie": {
+        "type": "apiKey",
+        "description": "Cookie httpOnly definido por POST /api/autenticacao/entrar.",
+        "in": "cookie",
+        "name": "ts_acesso"
+      }
+    }
+  }
+}

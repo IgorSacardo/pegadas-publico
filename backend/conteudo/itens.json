@@ -1,0 +1,254 @@
+[
+  {
+    "codigo": "E1",
+    "versao": 2,
+    "atividade": "emocoes",
+    "tipo": "alegria",
+    "ordem": 1,
+    "imagem": "/estimulos/E1.png",
+    "enunciado": "Como o personagem está se sentindo?",
+    "alternativas": [
+      "Alegria",
+      "Tristeza",
+      "Medo"
+    ],
+    "indice_correto": 1,
+    "explicacao_acerto": "Resposta certa. Ele está alegre: o sorriso é largo e as bochechas estão levantadas.",
+    "pista": "Repare no sorriso.",
+    "explicacao_erro": "O sorriso largo e as bochechas levantadas mostram alegria."
+  },
+  {
+    "codigo": "E2",
+    "versao": 2,
+    "atividade": "emocoes",
+    "tipo": "alegria",
+    "ordem": 2,
+    "imagem": "/estimulos/E2.png",
+    "enunciado": "Como o personagem está se sentindo?",
+    "alternativas": [
+      "Raiva",
+      "Alegria",
+      "Tristeza"
+    ],
+    "indice_correto": 2,
+    "explicacao_acerto": "Resposta certa. Ele está alegre: o sorriso é largo e as bochechas estão levantadas.",
+    "pista": "Repare no sorriso.",
+    "explicacao_erro": "O sorriso largo e as bochechas levantadas mostram alegria."
+  },
+  {
+    "codigo": "E3",
+    "versao": 3,
+    "atividade": "emocoes",
+    "tipo": "tristeza",
+    "ordem": 3,
+    "imagem": "/estimulos/E3.png",
+    "enunciado": "Como o personagem está se sentindo?",
+    "alternativas": [
+      "Medo",
+      "Raiva",
+      "Tristeza"
+    ],
+    "indice_correto": 3,
+    "explicacao_acerto": "Resposta certa. Ele está triste: os cantos da boca estão para baixo.",
+    "pista": "Repare nos cantos da boca.",
+    "explicacao_erro": "Os cantos da boca para baixo mostram tristeza."
+  },
+  {
+    "codigo": "E4",
+    "versao": 3,
+    "atividade": "emocoes",
+    "tipo": "tristeza",
+    "ordem": 4,
+    "imagem": "/estimulos/E4.png",
+    "enunciado": "Como o personagem está se sentindo?",
+    "alternativas": [
+      "Tristeza",
+      "Alegria",
+      "Raiva"
+    ],
+    "indice_correto": 1,
+    "explicacao_acerto": "Resposta certa. Ele está triste: os cantos da boca estão para baixo.",
+    "pista": "Repare nos cantos da boca.",
+    "explicacao_erro": "Os cantos da boca para baixo mostram tristeza."
+  },
+  {
+    "codigo": "E5",
+    "versao": 3,
+    "atividade": "emocoes",
+    "tipo": "raiva",
+    "ordem": 5,
+    "imagem": "/estimulos/E5.png",
+    "enunciado": "Como o personagem está se sentindo?",
+    "alternativas": [
+      "Medo",
+      "Raiva",
+      "Alegria"
+    ],
+    "indice_correto": 2,
+    "explicacao_acerto": "Resposta certa. Ele está com raiva: as sobrancelhas estão franzidas e os dentes, cerrados.",
+    "pista": "Repare nas sobrancelhas.",
+    "explicacao_erro": "As sobrancelhas franzidas e os dentes cerrados mostram raiva."
+  },
+  {
+    "codigo": "E6",
+    "versao": 3,
+    "atividade": "emocoes",
+    "tipo": "raiva",
+    "ordem": 6,
+    "imagem": "/estimulos/E6.png",
+    "enunciado": "Como o personagem está se sentindo?",
+    "alternativas": [
+      "Tristeza",
+      "Medo",
+      "Raiva"
+    ],
+    "indice_correto": 3,
+    "explicacao_acerto": "Resposta certa. Ele está com raiva: as sobrancelhas estão franzidas e os dentes, cerrados.",
+    "pista": "Repare nas sobrancelhas.",
+    "explicacao_erro": "As sobrancelhas franzidas e os dentes cerrados mostram raiva."
+  },
+  {
+    "codigo": "E7",
+    "versao": 2,
+    "atividade": "emocoes",
+    "tipo": "medo",
+    "ordem": 7,
+    "imagem": "/estimulos/E7.png",
+    "enunciado": "Como o personagem está se sentindo?",
+    "alternativas": [
+      "Medo",
+      "Alegria",
+      "Tristeza"
+    ],
+    "indice_correto": 1,
+    "explicacao_acerto": "Resposta certa. Ele está com medo: os olhos estão bem abertos e o corpo está recuando.",
+    "pista": "Repare nos olhos.",
+    "explicacao_erro": "Os olhos bem abertos e o corpo recuando mostram medo."
+  },
+  {
+    "codigo": "E8",
+    "versao": 2,
+    "atividade": "emocoes",
+    "tipo": "medo",
+    "ordem": 8,
+    "imagem": "/estimulos/E8.png",
+    "enunciado": "Como o personagem está se sentindo?",
+    "alternativas": [
+      "Raiva",
+      "Medo",
+      "Alegria"
+    ],
+    "indice_correto": 2,
+    "explicacao_acerto": "Resposta certa. Ele está com medo: os olhos estão bem abertos e o corpo está recuando.",
+    "pista": "Repare nos olhos.",
+    "explicacao_erro": "Os olhos bem abertos e o corpo recuando mostram medo."
+  },
+  {
+    "codigo": "C1",
+    "versao": 3,
+    "atividade": "civilidade",
+    "tipo": "cumprimentar",
+    "ordem": 1,
+    "imagem": "/estimulos/C1.png",
+    "enunciado": "O que ele deve fazer agora?",
+    "alternativas": [
+      "Dizer “Oi, bom dia!”",
+      "Dizer “Obrigado!”",
+      "Dizer “Pode me ajudar?”"
+    ],
+    "indice_correto": 1,
+    "explicacao_acerto": "Resposta certa. Quando alguém nos recebe ou acena, respondemos com um cumprimento.",
+    "pista": "Ela acenou para ele.",
+    "explicacao_erro": "Quando alguém acena ao nos ver, o esperado é cumprimentar."
+  },
+  {
+    "codigo": "C2",
+    "versao": 3,
+    "atividade": "civilidade",
+    "tipo": "cumprimentar",
+    "ordem": 2,
+    "imagem": "/estimulos/C2.png",
+    "enunciado": "O que ele deve fazer agora?",
+    "alternativas": [
+      "Dizer “Obrigado!”",
+      "Dizer “Oi!”",
+      "Dizer “Você me empresta?”"
+    ],
+    "indice_correto": 2,
+    "explicacao_acerto": "Resposta certa. Quando alguém nos recebe ou acena, respondemos com um cumprimento.",
+    "pista": "Ela acenou para ele.",
+    "explicacao_erro": "Quando alguém acena ao nos ver, o esperado é cumprimentar."
+  },
+  {
+    "codigo": "C3",
+    "versao": 3,
+    "atividade": "civilidade",
+    "tipo": "agradecer",
+    "ordem": 3,
+    "imagem": "/estimulos/C3.png",
+    "enunciado": "O que ele deve fazer agora?",
+    "alternativas": [
+      "Dizer “Oi!”",
+      "Dizer “Você me empresta?”",
+      "Dizer “Obrigado!”"
+    ],
+    "indice_correto": 3,
+    "explicacao_acerto": "Resposta certa. Quando alguém nos ajuda, agradecemos.",
+    "pista": "Ela o ajudou.",
+    "explicacao_erro": "Quando alguém nos ajuda, o esperado é agradecer: “Obrigado!”"
+  },
+  {
+    "codigo": "C4",
+    "versao": 3,
+    "atividade": "civilidade",
+    "tipo": "agradecer",
+    "ordem": 4,
+    "imagem": "/estimulos/C4.png",
+    "enunciado": "O que ele deve fazer agora?",
+    "alternativas": [
+      "Dizer “Obrigado!”",
+      "Dizer “Oi!”",
+      "Dizer “Pode me ajudar?”"
+    ],
+    "indice_correto": 1,
+    "explicacao_acerto": "Resposta certa. Quando alguém nos ajuda, agradecemos.",
+    "pista": "Ela o ajudou.",
+    "explicacao_erro": "Quando alguém nos ajuda, o esperado é agradecer: “Obrigado!”"
+  },
+  {
+    "codigo": "C5",
+    "versao": 3,
+    "atividade": "civilidade",
+    "tipo": "pedir",
+    "ordem": 5,
+    "imagem": "/estimulos/C5.png",
+    "enunciado": "O que ele deve fazer agora?",
+    "alternativas": [
+      "Dizer “Obrigado!”",
+      "Dizer “Você me empresta o lápis vermelho?”",
+      "Dizer “Oi!”"
+    ],
+    "indice_correto": 2,
+    "explicacao_acerto": "Resposta certa. Quando precisamos de algo que está com outra pessoa, pedimos.",
+    "pista": "Ele precisa de algo.",
+    "explicacao_erro": "Quando precisamos de algo que está com outra pessoa, o esperado é pedir."
+  },
+  {
+    "codigo": "C6",
+    "versao": 3,
+    "atividade": "civilidade",
+    "tipo": "pedir",
+    "ordem": 6,
+    "imagem": "/estimulos/C6.png",
+    "enunciado": "O que ele deve fazer agora?",
+    "alternativas": [
+      "Dizer “Oi!”",
+      "Dizer “Obrigado!”",
+      "Dizer “Você pode pegar aquele livro para mim?”"
+    ],
+    "indice_correto": 3,
+    "explicacao_acerto": "Resposta certa. Quando precisamos de algo que está com outra pessoa, pedimos.",
+    "pista": "Ele precisa de algo.",
+    "explicacao_erro": "Quando precisamos de algo que está com outra pessoa, o esperado é pedir."
+  }
+]

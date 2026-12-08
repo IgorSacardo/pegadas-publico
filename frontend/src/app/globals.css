@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+/*
+ * Sistema de tokens.
+ *
+ * 1) As escalas padrão do Tailwind estão DESLIGADAS: não existe bg-blue-500, text-xl,
+ *    rounded-lg, shadow-md nem animate-*. Só existem os nomes abaixo.
+ * 2) Cada nome aponta para uma variável --ts-*, que o ProvedorSensorial preenche na hora
+ *    com as preferências do participante (os valores ficam em src/sensorial/tokens.ts).
+ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --animate-*: initial;
+}
+
+/*
+ * Tela baixa e larga (notebook ou tablet deitado, até 820 px de altura): a moldura da
+ * tarefa fica mais justa para a pergunta caber sem rolar.
+ */
+@custom-variant baixa (@media (min-width: 64rem) and (max-height: 51.25rem));
+
+@theme inline {
+  --color-fundo: var(--ts-cor-fundo);
+  --color-superficie: var(--ts-cor-superficie);
+  --color-borda: var(--ts-cor-borda);
+  --color-divisoria: var(--ts-cor-divisoria);
+  --color-texto: var(--ts-cor-texto);
+  --color-texto-suave: var(--ts-cor-texto-suave);
+  --color-primaria: var(--ts-cor-primaria);
+  --color-sobre-primaria: var(--ts-cor-sobre-primaria);
+  --color-primaria-suave: var(--ts-cor-primaria-suave);
+  --color-foco: var(--ts-cor-foco);
+  --color-correto: var(--ts-cor-correto);
+  --color-correto-fundo: var(--ts-cor-correto-fundo);
+  --color-incorreto: var(--ts-cor-incorreto);
+  --color-incorreto-fundo: var(--ts-cor-incorreto-fundo);
+  --color-indisponivel: var(--ts-cor-indisponivel);
+  --color-texto-indisponivel: var(--ts-cor-texto-indisponivel);
+  --color-parada: var(--ts-cor-parada);
+  --color-parada-etapa-b: var(--ts-cor-parada-etapa-b);
+
+  /*
+   * Atkinson Hyperlegible, criada para leitura com baixa visão (I, l e 1 bem diferentes).
+   * Arquivos servidos pelo próprio frontend (next/font/local): nenhum serviço externo.
+   * Pesos 400 e 700; sem itálico e sem caixa alta em nenhum ponto.
+   */
+  --font-sans: var(--fonte-atkinson), ui-sans-serif, system-ui, sans-serif;
+
+  /*
+   * Escala tipográfica (padrão; "ampliado" multiplica tudo por 1,2 via --ts-escala-texto).
+   * titulo 30 (enunciado) · mensagem 26 · resposta 22 · corpo 20 · apoio 16 (rótulo).
+   */
+  --text-titulo: calc(1.875rem * var(--ts-escala-texto));
+  --text-titulo--line-height: 1.25;
+  --text-mensagem: calc(1.625rem * var(--ts-escala-texto));
+  --text-mensagem--line-height: 1.3;
+  --text-resposta: calc(1.375rem * var(--ts-escala-texto));
+  --text-resposta--line-height: 1.3;
+  --text-corpo: calc(1.25rem * var(--ts-escala-texto));
+  --text-corpo--line-height: 1.5;
+  --text-apoio: calc(1rem * var(--ts-escala-texto));
+  --text-apoio--line-height: 1.5;
+  /* Número dentro da parada do mapa: fixo, para a parada não mudar de tamanho. */
+  --text-numero-parada: 0.875rem;
+  --text-numero-parada--line-height: 1;
+
+  --radius-controle: 0.75rem;
+  --radius-cartao: 1rem;
+  --radius-pilula: 9999px;
+
+  /* Toda classe transition-* usa a duração do token de movimento. */
+  --default-transition-duration: var(--ts-duracao-transicao);
+  --default-transition-timing-function: ease-out;
+}
+
+/* Espessuras de borda vindas do token (no alto contraste: 3 px e 6 px). */
+@utility borda-controle {
+  border-width: var(--ts-borda-controle);
+}
+@utility borda-destaque {
+  border-width: var(--ts-borda-destaque);
+}
+/*
+ * Preenchimento do botão de resposta. Com borda de destaque ("Sua resposta", "Escolha esta",
+ * "Escolhida"), o preenchimento perde a diferença entre as bordas: no alto contraste
+ * (6 px contra 3 px), o botão mantém a mesma medida e a mesma área de texto em todos os
+ * estados, e nada muda de lugar quando o estado muda.
+ */
+@utility preenchimento-resposta {
+  padding: 0.75rem 1.5rem;
+}
+@utility preenchimento-resposta-destaque {
+  padding: calc(0.75rem - var(--ts-borda-destaque) + var(--ts-borda-controle))
+    calc(1.5rem - var(--ts-borda-destaque) + var(--ts-borda-controle));
+}
+/* Caixa de retorno: sem borda; no alto contraste, borda de 3 px. */
+@utility borda-retorno {
+  border-style: solid;
+  border-width: var(--ts-borda-retorno);
+}
+
+/* Ilustrações e mapa: na intensidade baixa, a saturação cai pela metade. */
+@utility imagem-sensorial {
+  filter: saturate(var(--ts-saturacao-imagem));
+}
+
+/* Transição 1 de 2: a caixa de retorno aparece só por opacidade (150 ms). */
+@keyframes ts-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility aparecer {
+  animation: ts-aparecer var(--ts-duracao-transicao) ease-out both;
+}
+
+/*
+ * Transição 2 de 2: o marcador desliza da posição anterior da barra para a seguinte
+ * (200 ms, sem salto). Sai uma pílula à esquerda (largura da pílula + o espaço entre elas).
+ */
+@keyframes ts-desliza {
+  from {
+    transform: translateX(calc(-100% - 0.5rem));
+  }
+}
+
+@utility desliza-marcador {
+  animation: ts-desliza var(--ts-duracao-marcador) ease-out both;
+}
+
+/* Foco sempre visível e igual em todo lugar. */
+@utility foco-visivel {
+  outline: none;
+  &:focus-visible {
+    outline: 3px solid var(--ts-cor-foco);
+    outline-offset: 3px;
+  }
+}
+
+/*
+ * Rede de segurança: se o sistema operacional pede menos movimento, nada se mexe,
+ * qualquer que seja a configuração (!important vence o estilo inline do provedor).
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-ts-sensorial] {
+    --ts-duracao-transicao: 0ms !important;
+    --ts-duracao-marcador: 0ms !important;
+  }
+}

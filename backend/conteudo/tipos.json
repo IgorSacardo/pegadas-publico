@@ -1,0 +1,44 @@
+[
+  {
+    "codigo": "alegria",
+    "atividade": "emocoes",
+    "rotulo": "Alegria",
+    "justificativa": "Sorriso largo e bochechas levantadas indicam alegria."
+  },
+  {
+    "codigo": "tristeza",
+    "atividade": "emocoes",
+    "rotulo": "Tristeza",
+    "justificativa": "Cantos da boca para baixo indicam tristeza."
+  },
+  {
+    "codigo": "raiva",
+    "atividade": "emocoes",
+    "rotulo": "Raiva",
+    "justificativa": "Sobrancelhas franzidas e dentes cerrados indicam raiva."
+  },
+  {
+    "codigo": "medo",
+    "atividade": "emocoes",
+    "rotulo": "Medo",
+    "justificativa": "Olhos bem abertos e corpo recuando indicam medo."
+  },
+  {
+    "codigo": "cumprimentar",
+    "atividade": "civilidade",
+    "rotulo": "Cumprimentar",
+    "justificativa": "Cumprimentar mostra à pessoa que você percebeu a presença dela."
+  },
+  {
+    "codigo": "agradecer",
+    "atividade": "civilidade",
+    "rotulo": "Agradecer",
+    "justificativa": "Agradecer mostra à pessoa que você percebeu a ajuda."
+  },
+  {
+    "codigo": "pedir",
+    "atividade": "civilidade",
+    "rotulo": "Pedir",
+    "justificativa": "Pedir avisa a pessoa do que você precisa e permite que ela ajude."
+  }
+]
